@@ -1,0 +1,148 @@
+{{- $state := trim (output "sh" "-c" "cat \"${XDG_CONFIG_HOME:-$HOME/.config}/theme/current\" 2>/dev/null || printf solarized") -}}
+{{- $herdrTheme := "solarized" -}}
+{{- if eq $state "catppuccin" -}}
+{{- $herdrTheme = "catppuccin" -}}
+{{- else if eq $state "rose-pine" -}}
+{{- $herdrTheme = "rose-pine" -}}
+{{- else if eq $state "onedark" -}}
+{{- $herdrTheme = "one-dark" -}}
+{{- else if eq $state "cyberdream" -}}
+{{- $herdrTheme = "terminal" -}}
+{{- else if eq $state "monochrome" -}}
+{{- $herdrTheme = trim (output "sh" "-c" "awk '/^\\[theme\\]/{f=1;next} /^\\[/{f=0} f && /^name/{gsub(/.*= *\\\"|\\\".*/,\\\"\\\"); print; exit}' \"${XDG_CONFIG_HOME:-$HOME/.config}/herdr/config.toml\" 2>/dev/null") -}}
+{{- if eq $herdrTheme "" -}}{{- $herdrTheme = "solarized" -}}{{- end -}}
+{{- end -}}
+onboarding = false
+
+[theme]
+name = "{{ $herdrTheme }}"
+auto_switch = false
+
+[ui]
+pane_gaps = false
+hide_tab_bar_when_single_tab = true
+tab_bar_position = "top"
+copy_on_select = false
+sidebar_start_collapsed = false
+sidebar_width = 22
+sidebar_collapsed_mode = "hidden"
+window_title = "{workspace}: {terminal_title}"
+
+# Show Claude's session summary (its terminal title) instead of the agent name
+agent_panel_sort = "spaces"
+
+[ui.sidebar.agents.rows_by_agent]
+claude = [["state_icon", "machine", "workspace", "tab"], ["terminal_title_stripped"]]
+
+[ui.sound.agents]
+claude = "off"
+
+[terminal]
+new_cwd = "follow"
+kitty_graphics = true
+
+[keys]
+# Hyper+space on both platforms. Caps Lock -> Hyper remapping is not managed by
+# dotfiles yet: macOS uses Vorsicht, Linux needs the chord pressed directly.
+{{- if eq .chezmoi.os "darwin" }}
+prefix = "ctrl+alt+cmd+shift+space"
+{{- else }}
+prefix = "ctrl+alt+super+shift+space"
+{{- end }}
+
+# Reload settings
+reload_config = "prefix+r"
+resize_mode = "prefix+shift+r"
+
+detach = "prefix+d"
+rename_tab = "prefix+comma"
+close_tab = "prefix+&"
+
+# Moving window
+move_tab_previous = "ctrl+shift+left"
+move_tab_next = "ctrl+shift+right"
+copy_mode = "prefix+["
+last_pane = "prefix+;"
+
+focus_pane_left = ["prefix+h", "ctrl+shift+h"]
+focus_pane_down = ["prefix+j", "ctrl+shift+j"]
+focus_pane_up = ["prefix+k", "ctrl+shift+k"]
+focus_pane_right = ["prefix+l", "ctrl+shift+l"]
+
+# Workspace switching
+previous_workspace = ["ctrl+shift+[", "ctrl+{"]
+next_workspace = ["ctrl+shift+]", "ctrl+}"]
+
+# Splits
+split_vertical = ["prefix+|", "prefix+%", "prefix+backslash"]
+split_horizontal = ["prefix+minus", 'prefix+"', "prefix+_"]
+
+goto = "prefix+w"
+workspace_picker = ""
+open_notification_target = "prefix+shift+o"
+
+# Open current directory
+[[keys.command]]
+key = "prefix+o"
+type = "shell"
+{{- if eq .chezmoi.os "darwin" }}
+command = 'open "$HERDR_ACTIVE_PANE_CWD"'
+{{- else }}
+command = 'xdg-open "$HERDR_ACTIVE_PANE_CWD"'
+{{- end }}
+
+# Kill all other panes in the current tab
+[[keys.command]]
+key = "prefix+e"
+type = "shell"
+command = '''herdr pane list | jq -r --arg t "$HERDR_ACTIVE_TAB_ID" --arg p "$HERDR_ACTIVE_PANE_ID" '.result.panes[] | select(.tab_id == $t and .pane_id != $p) | .pane_id' | xargs -n1 herdr pane close'''
+
+# Shared theme picker (Ghostty, Herdr, Neovim)
+[[keys.command]]
+key = "prefix+t"
+type = "popup"
+command = '"$HOME/.local/bin/theme" pick'
+description = "Choisir le thème"
+width = "45%"
+height = "45%"
+
+# Display lazygit
+[[keys.command]]
+key = "prefix+g"
+type = "pane"
+command = 'cd "$HERDR_ACTIVE_PANE_CWD" && env -u NO_COLOR lazygit'
+
+{{- if eq .chezmoi.os "darwin" }}
+
+# Open the iOS Simulator plugin beside the active pane.
+[[keys.command]]
+key = "ctrl+alt+cmd+shift+i"
+type = "shell"
+command = 'herdr plugin pane open --plugin herdr-ios-simulator --entrypoint simulator --placement zoomed --focus'
+description = "Open iOS Simulator"
+{{- end }}
+
+# tmux-pain-control: pane resizing
+[[keys.command]]
+key = "prefix+shift+h"
+type = "shell"
+command = 'herdr pane resize --direction left --pane "$HERDR_ACTIVE_PANE_ID"'
+
+[[keys.command]]
+key = "prefix+shift+j"
+type = "shell"
+command = 'herdr pane resize --direction down --pane "$HERDR_ACTIVE_PANE_ID"'
+
+[[keys.command]]
+key = "prefix+shift+k"
+type = "shell"
+command = 'herdr pane resize --direction up --pane "$HERDR_ACTIVE_PANE_ID"'
+
+[[keys.command]]
+key = "prefix+shift+l"
+type = "shell"
+command = 'herdr pane resize --direction right --pane "$HERDR_ACTIVE_PANE_ID"'
+
+[experimental]
+pane_history = true
+kitty_graphics = true
