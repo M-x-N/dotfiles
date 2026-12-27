@@ -2,7 +2,7 @@
 bun = "1"
 ghq = "1"
 go = "1.27"
-java = "21"
+java = "25"
 node = "26"
 python = "3.15"
 ruby = "4"

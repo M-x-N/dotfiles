@@ -1,5 +1,4 @@
 # AUR packages for Omarchy. Install with:
 # paru -S --needed - < packages/arch/aur.txt
 herdr
-jdtls
 oh-my-posh-bin

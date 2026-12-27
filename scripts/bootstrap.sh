@@ -14,6 +14,9 @@ fi
 echo "==> Installing mise tools"
 mise install
 
+echo "==> Installing jdtls"
+sh "$ROOT/scripts/jdtls.sh" install
+
 echo "==> Bootstrapping Neovim"
 sh "$ROOT/scripts/bootstrap-nvim.sh"
 

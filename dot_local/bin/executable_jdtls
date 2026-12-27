@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Launch the dotfiles-managed Eclipse JDT language server."""
+import os
+import platform
+import shutil
+import sys
+from pathlib import Path
+
+DATA_ROOT = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "jdtls"
+JDTLS_HOME = Path(os.environ.get("JDTLS_HOME", DATA_ROOT / "current"))
+
+
+def config_dir() -> Path:
+    system = platform.system()
+    machine = platform.machine().lower()
+    if system == "Darwin":
+        name = "config_mac_arm" if machine == "arm64" else "config_mac"
+    elif system == "Linux":
+        name = "config_linux_arm" if machine in ("aarch64", "arm64") else "config_linux"
+    else:
+        raise SystemExit(f"jdtls: plateforme non supportée : {system}/{machine}")
+    return JDTLS_HOME / name
+
+
+def launcher() -> Path:
+    plugins = JDTLS_HOME / "plugins"
+    direct = plugins / "org.eclipse.equinox.launcher.jar"
+    if direct.is_file():
+        return direct
+    matches = sorted(plugins.glob("org.eclipse.equinox.launcher_*.jar"))
+    if not matches:
+        raise SystemExit(f"jdtls: lanceur introuvable sous {plugins}")
+    return matches[0]
+
+
+def java_binary() -> str:
+    java_home = os.environ.get("JAVA_HOME")
+    if java_home:
+        candidate = Path(java_home) / "bin" / "java"
+        if candidate.is_file():
+            return str(candidate)
+    java = shutil.which("java")
+    if not java:
+        raise SystemExit("jdtls: java introuvable (lance `mise install`)")
+    return java
+
+
+def parse_args(argv: list[str]) -> tuple[list[str], str, list[str]]:
+    jvm_args: list[str] = []
+    data = None
+    forwarded: list[str] = []
+    index = 0
+    while index < len(argv):
+        arg = argv[index]
+        if arg == "--jvm-arg" and index + 1 < len(argv):
+            jvm_args.append(argv[index + 1])
+            index += 2
+            continue
+        if arg.startswith("--jvm-arg="):
+            jvm_args.append(arg.split("=", 1)[1])
+            index += 1
+            continue
+        if arg == "-data" and index + 1 < len(argv):
+            data = argv[index + 1]
+            index += 2
+            continue
+        if arg.startswith("-data="):
+            data = arg.split("=", 1)[1]
+            index += 1
+            continue
+        forwarded.append(arg)
+        index += 1
+    if data is None:
+        cache_home = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
+        data = str(cache_home / "jdtls" / "workspace")
+    return jvm_args, data, forwarded
+
+
+def main() -> None:
+    if not (JDTLS_HOME / "plugins").is_dir():
+        raise SystemExit("jdtls: version absente ; lance ~/.local/share/chezmoi/scripts/jdtls.sh install")
+    jvm_args, data, forwarded = parse_args(sys.argv[1:])
+    cmd = [
+        java_binary(),
+        "-Declipse.application=org.eclipse.jdt.ls.core.id1",
+        "-Dosgi.bundles.defaultStartLevel=4",
+        "-Declipse.product=org.eclipse.jdt.ls.core.product",
+        "-Dosgi.checkConfiguration=true",
+        f"-Dosgi.sharedConfiguration.area={config_dir()}",
+        "-Dosgi.sharedConfiguration.area.readOnly=true",
+        "-Dosgi.configuration.cascaded=true",
+        "-Xms1G",
+        "--add-modules=ALL-SYSTEM",
+        "--add-opens",
+        "java.base/java.util=ALL-UNNAMED",
+        "--add-opens",
+        "java.base/java.lang=ALL-UNNAMED",
+        *jvm_args,
+        "-jar",
+        str(launcher()),
+        "-data",
+        data,
+        *forwarded,
+    ]
+    os.execv(cmd[0], cmd)
+
+
+if __name__ == "__main__":
+    main()
