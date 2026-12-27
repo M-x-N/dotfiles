@@ -53,9 +53,7 @@ done
 unset _plugin
 
 # ---- Java / Antlr ----
-if [[ "$OSTYPE" == darwin* ]] && [[ -x /usr/libexec/java_home ]]; then
-  export JAVA_HOME="$(/usr/libexec/java_home -v 21 2>/dev/null)"
-fi
+# mise sets JAVA_HOME from the configured Java runtime.
 if [[ -f "$HOME/lib/antlr-4.13.1-complete.jar" ]]; then
   export CLASSPATH=".:$HOME/lib/antlr-4.13.1-complete.jar:$CLASSPATH"
   alias antlr4='java -Xmx500M -cp "$HOME/lib/antlr-4.13.1-complete.jar:$CLASSPATH" org.antlr.v4.Tool'
