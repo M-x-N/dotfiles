@@ -1,0 +1,118 @@
+# ---- Environment ----
+export EDITOR="nvim"
+export VISUAL="nvim"
+export AGENT_BRAIN="{{ .memory_dir }}"
+export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
+
+{{- if eq .chezmoi.os "darwin" }}
+eval "$(/opt/homebrew/bin/brew shellenv)"
+export DOTNET_ROOT="$HOME/.dotnet"
+export PATH="$HOME/.dotnet:$PATH"
+[[ -s "$HOME/.orbstack/shell/init.zsh" ]] && source "$HOME/.orbstack/shell/init.zsh"
+[[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
+export PNPM_HOME="$HOME/Library/pnpm"
+{{- else }}
+export PNPM_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/pnpm"
+{{- end }}
+export PATH="$HOME/.local/bin:$HOME/go/bin:$PNPM_HOME/bin:$PATH"
+[[ -s "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
+
+# mise manages language runtimes and LSP servers on every platform.
+eval "$(mise activate zsh)"
+
+# ---- Secrets (never versioned) ----
+[[ -f "$HOME/.secrets" ]] && source "$HOME/.secrets"
+
+# ---- Prompt ----
+if command -v oh-my-posh >/dev/null 2>&1; then
+  eval "$(oh-my-posh init zsh --config "$HOME/.config/oh-my-posh/mxn.omp.json")"
+fi
+
+# ---- Completion ----
+autoload -Uz compinit
+zcompdump="$HOME/.zcompdump"
+if [[ -f "$zcompdump" ]] && [[ -n "$(find "$zcompdump" -mtime -1 2>/dev/null)" ]]; then
+  compinit -C
+else
+  compinit
+fi
+
+# ---- Aliases ----
+[[ -f "$HOME/.config/zsh/aliases.zsh" ]] && source "$HOME/.config/zsh/aliases.zsh"
+
+# ---- Zsh plugins ----
+for _plugin in \
+  /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh \
+  /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh \
+  /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh; do
+  if [[ -r "$_plugin" ]]; then
+    source "$_plugin"
+    break
+  fi
+done
+unset _plugin
+
+# ---- Java / Antlr ----
+if [[ "$OSTYPE" == darwin* ]] && [[ -x /usr/libexec/java_home ]]; then
+  export JAVA_HOME="$(/usr/libexec/java_home -v 21 2>/dev/null)"
+fi
+if [[ -f "$HOME/lib/antlr-4.13.1-complete.jar" ]]; then
+  export CLASSPATH=".:$HOME/lib/antlr-4.13.1-complete.jar:$CLASSPATH"
+  alias antlr4='java -Xmx500M -cp "$HOME/lib/antlr-4.13.1-complete.jar:$CLASSPATH" org.antlr.v4.Tool'
+  alias grun='java -Xmx500M -cp "$HOME/lib/antlr-4.13.1-complete.jar:$CLASSPATH" org.antlr.v4.gui.TestRig'
+fi
+
+{{- if eq .chezmoi.os "darwin" }}
+for _dir in \
+  "$(brew --prefix 2>/dev/null)/opt/postgresql@15/bin" \
+  "$HOME/.antigravity/antigravity/bin" \
+  "$HOME/.antigravity-ide/antigravity-ide/bin"; do
+  [[ -d "$_dir" ]] && export PATH="$_dir:$PATH"
+done
+unset _dir
+{{- end }}
+export PATH="$HOME/.opencode/bin:$HOME/.lmstudio/bin:$PATH"
+
+# ---- Tools ----
+[[ -f "$HOME/.config/zsh/ng_completion.zsh" ]] && source "$HOME/.config/zsh/ng_completion.zsh"
+if command -v mole >/dev/null 2>&1; then
+  eval "$(mole completion zsh 2>/dev/null)"
+fi
+if command -v zoxide >/dev/null 2>&1; then
+  eval "$(zoxide init zsh)"
+fi
+if command -v thefuck >/dev/null 2>&1; then
+  eval "$(thefuck --alias)"
+fi
+
+function lux() {
+  local container_name="lux"
+  if docker ps -a --format '{{ "{{" }}.Names{{ "}}" }}' | grep -Eq "^${container_name}$"; then
+    echo "Starting container..."
+    docker start -ai "$container_name"
+  else
+    echo "Creating container..."
+    docker run -it \
+      --name "$container_name" \
+      --env="DISPLAY" \
+      --volume="/tmp/.X11-unix:/tmp/.X11-unix:rw" \
+      --net=host \
+      --hostname mxn \
+      --cap-add=NET_ADMIN \
+      --cap-add=SYS_PTRACE \
+      -v "$(pwd)/data:/root/work" \
+      lux zsh
+  fi
+}
+
+# ---- Syntax highlighting (must stay last) ----
+for _plugin in \
+  /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
+  /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
+  /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh; do
+  if [[ -r "$_plugin" ]]; then
+    source "$_plugin"
+    break
+  fi
+done
+unset _plugin
