@@ -27,6 +27,10 @@ prettier = "3"
 
 [settings]
 idiomatic_version_file_enable_tools = ["node"]
-# The bundled npm installer fails on this network while checking Sigstore TUF
-# metadata; versions remain pinned above and in mise.lock.
+# Sigstore TUF metadata is unreachable on this network; versions remain pinned
+# in mise.lock and checksums are still verified on download.
 npm.provenance = false
+aqua.github_attestations = false
+github.github_attestations = false
+python.github_attestations = false
+ruby.github_attestations = false
