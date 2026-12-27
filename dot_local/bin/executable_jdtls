@@ -2,7 +2,9 @@
 """Launch the dotfiles-managed Eclipse JDT language server."""
 import os
 import platform
+import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -33,16 +35,26 @@ def launcher() -> Path:
     return matches[0]
 
 
+def java_major(java: str) -> int:
+    result = subprocess.run([java, "-version"], capture_output=True, text=True, check=False)
+    match = re.search(r'version "(\d+)', result.stdout + result.stderr)
+    if not match:
+        return 0
+    return int(match.group(1))
+
+
 def java_binary() -> str:
+    candidates = []
     java_home = os.environ.get("JAVA_HOME")
     if java_home:
-        candidate = Path(java_home) / "bin" / "java"
-        if candidate.is_file():
+        candidates.append(Path(java_home) / "bin" / "java")
+    found = shutil.which("java")
+    if found:
+        candidates.append(Path(found))
+    for candidate in candidates:
+        if candidate.is_file() and java_major(str(candidate)) >= 25:
             return str(candidate)
-    java = shutil.which("java")
-    if not java:
-        raise SystemExit("jdtls: java introuvable (lance `mise install`)")
-    return java
+    raise SystemExit("jdtls: Java 25+ requis (lance `mise install`)")
 
 
 def parse_args(argv: list[str]) -> tuple[list[str], str, list[str]]:
