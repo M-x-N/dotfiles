@@ -1,0 +1,36 @@
+# ---- Basics ----
+alias ..='cd ..'
+alias ...='cd ../..'
+alias c='clear'
+alias l='eza -lh --icons --group-directories-first'
+alias ls='eza --icons --group-directories-first'
+alias ll='eza -lh --icons --group-directories-first'
+alias la='ls -a'
+alias lt='tre'
+alias cat='bat --paging=never'
+alias v='nvim'
+alias vim='nvim'
+alias code='nvim .'
+alias t='tmux'
+alias p='pnpm'
+
+# ---- Find directories ----
+alias cd='z'
+
+# ---- System ----
+alias btop='bpytop'
+if [[ "$OSTYPE" == darwin* ]]; then
+  alias lscpu='sysctl -a | grep machdep.cpu'
+fi
+
+# ---- Git ----
+alias gaa='git add --all'
+alias gc='gitmoji -c'
+alias gp='git push'
+alias gu='git pull'
+alias lg='lazygit'
+alias git_mxn="git config --global user.name '{{ .git_name }}' && git config --global user.email '{{ .git_email }}'"
+
+# ---- Misc ----
+alias ff='fastfetch'
+alias neofetch='fastfetch'
