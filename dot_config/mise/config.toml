@@ -1,0 +1,12 @@
+[tools]
+bun = "1.4.4"
+ghq = "1.12.0"
+go = "1.27.5"
+java = "21.0.13.1+2.0.LTS"
+node = "26.13.1"
+python = "3.15.2"
+ruby = "4.0.9"
+rust = "1.99.1"
+
+[settings]
+idiomatic_version_file_enable_tools = ["node"]
