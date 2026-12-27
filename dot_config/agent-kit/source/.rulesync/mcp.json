@@ -1,0 +1,31 @@
+{
+  "mcpServers": {
+    "angular": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@angular/cli@21",
+        "mcp",
+        "--read-only"
+      ]
+    },
+    "microsoft-learn": {
+      "type": "http",
+      "url": "https://learn.microsoft.com/api/mcp"
+    },
+    "serena": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/oraios/serena",
+        "serena",
+        "start-mcp-server",
+        "--context",
+        "ide",
+        "--project-from-cwd",
+        "--open-web-dashboard",
+        "false"
+      ]
+    }
+  }
+}

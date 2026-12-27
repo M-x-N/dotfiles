@@ -1,0 +1,7 @@
+# Profil perso : modifie-le librement, setup ne l'écrase jamais.
+commit: { max_lines: 300, format: gitmoji-conventional, lang: en, locked: [max_lines] }
+code:   { complexity: 16, max_nesting: 2 }
+tests:
+  files: ["**/*_test.*", "**/test_*.py", "**/conftest.py", "**/*.test.*", "**/*.spec.*", "**/*Test.java", "**/*Tests.cs",
+          "**/test/**", "**/tests/**", "**/__tests__/**", "**/testdata/**", "**/__snapshots__/**"]
+tools:  []

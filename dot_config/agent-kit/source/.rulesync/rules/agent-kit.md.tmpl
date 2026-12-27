@@ -1,0 +1,18 @@
+---
+root: true
+targets: ["*"]
+---
+
+## Commits
+- Gitmoji (emoji Unicode) + Conventional Commits, en anglais, impératif, minuscule, ≤ 72 caractères. Exemple : ✨ feat(auth): add login form.
+- Un commit = un changement logique qui compile, tests verts, ≤ 300 lignes. Stage explicitement, jamais `git add -A`.
+- Aucune trace d'IA ni de co-auteur dans les commits. Ni `--amend`, ni `--no-verify`, ni `git push` sans demande explicite.
+
+## Code
+- Sors tôt (guard clauses), imbrication ≤ 2 niveaux, complexité cognitive ≤ 16.
+
+Au début d'un travail dans un dépôt, lance `agent-kit context` : il donne ses conventions de commit, de code et ses outils.
+
+## Mémoire
+- Lis `{{ .memory_dir }}/index.md`, puis charge seulement le fichier utile à la tâche.
+- N'écris rien dans ce dossier sans mon accord. Comment écrire : son `protocols/record.md`, s'il existe.

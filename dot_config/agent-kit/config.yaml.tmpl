@@ -1,0 +1,9 @@
+agents: [claude, codex, opencode]
+
+match:
+  - { path: "~/Containers/**", profile: perso }
+
+guidance:
+  - ~/.config/agent-kit/rules.md
+
+memory: {{ .memory_dir }}
