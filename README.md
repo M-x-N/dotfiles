@@ -1,22 +1,22 @@
 # dotfiles
 
-macOS and Arch Linux (Omarchy) configuration, managed with
-[chezmoi](https://www.chezmoi.io/) and [mise](https://mise.jdx.dev/).
+macOS and Arch Linux config, managed with
+
+- [chezmoi](https://www.chezmoi.io/) + [mise](https://mise.jdx.dev/).
 
 ## Contents
 
 - `dot_config/nvim`: Neovim (lazy.nvim, LSP, themes, oil, review)
-- `dot_config/ghostty`, `dot_config/herdr`: terminal and workspace
-- `dot_config/zsh`, `dot_gitconfig.tmpl`: shell and Git
+- `dot_config/ghostty`: terminal
+- `dot_config/herdr`: workspace
+- `dot_config/zsh`: shell
+- `dot_gitconfig.tmpl`: git
 - `dot_config/mise`: runtimes, LSP servers and formatters
-- `dot_config/jdtls`, `dot_local/bin/jdtls`: Eclipse JDT LS
+- `dot_config/jdtls`, `dot_local/bin/jdtls`: Eclipse JDT (lsp)
 - `dot_config/agent-kit`: agent rules and skills
 - `dot_local/bin/theme`: Ghostty, Herdr, Neovim and Cra theme switcher
 - `justfile`: maintenance commands
 - `packages/`: Homebrew, Arch and AUR packages
-
-Not tracked: `~/.secrets`, `~/.config/theme/current`, generated files and
-caches.
 
 ## Setup
 
@@ -48,15 +48,15 @@ On a new machine without agent-kit config, run `agent-kit setup` once.
 
 The root `justfile` is installed as `~/justfile`.
 
-| Command | Action |
-| --- | --- |
-| `just status` | Show repo, chezmoi drift and jdtls status |
-| `just check` | Preview available updates |
-| `just doctor` | Check LSP binaries, Neovim and agent-kit |
-| `just apply` | Apply chezmoi and install jdtls |
-| `just update` | Update mise, jdtls, Neovim and agent-kit, validate, commit |
-| `just update-major` | Same as update, with major version bumps |
-| `just update-packages` | Update Homebrew or paru/pacman packages |
+| Command                | Action                                                     |
+| ---------------------- | ---------------------------------------------------------- |
+| `just status`          | Show repo, chezmoi drift and jdtls status                  |
+| `just check`           | Preview available updates                                  |
+| `just doctor`          | Check LSP binaries, Neovim and agent-kit                   |
+| `just apply`           | Apply chezmoi and install jdtls                            |
+| `just update`          | Update mise, jdtls, Neovim and agent-kit, validate, commit |
+| `just update-major`    | Same as update, with major version bumps                   |
+| `just update-packages` | Update Homebrew or paru/pacman packages                    |
 
 `just update` requires a clean repo and `chezmoi status`, and does not push.
 
