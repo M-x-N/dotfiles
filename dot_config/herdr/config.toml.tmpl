@@ -9,7 +9,7 @@
 {{- else if eq $state "cyberdream" -}}
 {{- $herdrTheme = "terminal" -}}
 {{- else if eq $state "monochrome" -}}
-{{- $herdrTheme = trim (output "sh" "-c" "awk '/^\\[theme\\]/{f=1;next} /^\\[/{f=0} f && /^name/{gsub(/.*= *\\\"|\\\".*/,\\\"\\\"); print; exit}' \"${XDG_CONFIG_HOME:-$HOME/.config}/herdr/config.toml\" 2>/dev/null") -}}
+{{- $herdrTheme = trim (output "sh" "-c" `python3 -c "import sys,tomllib; d=tomllib.load(open(sys.argv[1],\"rb\")); print(d.get(\"theme\",{}).get(\"name\",\"\"))" "${XDG_CONFIG_HOME:-$HOME/.config}/herdr/config.toml" 2>/dev/null`) -}}
 {{- if eq $herdrTheme "" -}}{{- $herdrTheme = "solarized" -}}{{- end -}}
 {{- end -}}
 onboarding = false
