@@ -1,6 +1,11 @@
 local keymap = vim.keymap
 local opts = { noremap = true, silent = true }
 
+-- Oil - persistent file explorer sidebar
+keymap.set("n", "<leader>e", function()
+	require("utils.explorer").toggle()
+end, { desc = "Toggle file explorer (sidebar)" })
+
 -- Do things without updating the registers
 keymap.set("n", "x", '"_x')
 keymap.set("n", "<Leader>p", '"0p')
