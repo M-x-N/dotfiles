@@ -8,5 +8,25 @@ python = "3.15.2"
 ruby = "4.0.9"
 rust = "1.99.1"
 
+# Formatters, linters and language servers (jdtls comes from system packages).
+lua-language-server = "3.19.4"
+shellcheck = "0.12.0"
+shfmt = "3.15.0"
+stylua = "2.7.0"
+oxlint = "1.99.0"
+oxfmt = "0.84.0"
+tree-sitter = "0.27.3"
+rust-analyzer = "2026-12-21"
+prettier = "3.10.3"
+"github:github/copilot-language-server-release" = "1.583.0"
+"npm:@fsouza/prettierd" = "0.29.0"
+"npm:@vtsls/language-server" = "0.3.0"
+"npm:@tailwindcss/language-server" = "0.16.0"
+"npm:vscode-langservers-extracted" = "4.10.0"
+"npm:@fission-ai/openspec" = "2.4.2"
+
 [settings]
 idiomatic_version_file_enable_tools = ["node"]
+# The bundled npm installer fails on this network while checking Sigstore TUF
+# metadata; versions remain pinned above and in mise.lock.
+npm.provenance = false
