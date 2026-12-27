@@ -64,6 +64,8 @@ The root `justfile` is installed as `~/justfile`.
 
 - Machine-specific values (Git identity, memory path) live in
   `~/.config/chezmoi/chezmoi.toml` under `[data]`.
+- Local extensions: `~/.config/zsh/local.zsh` is sourced and
+  `~/.config/git/local.gitconfig` is included when present.
 - Secrets live in `~/.secrets` and are sourced when present.
 - `jdtls` is installed from Eclipse archives with SHA-256 verification under
   `~/.local/share/jdtls`; Java 25 comes from mise.
