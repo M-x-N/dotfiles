@@ -1,6 +1,8 @@
 #!/bin/sh
 set -eu
 
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 AGENT_KIT_SRC="${AGENT_KIT_REPO:-$HOME/Containers/MyApplications/agent-kit}"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"

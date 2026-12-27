@@ -1,6 +1,8 @@
 #!/bin/sh
 set -eu
 
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+
 LAZY_REF="${LAZY_REF:-v11.17.6}"
 LAZY_REPO="https://github.com/folke/lazy.nvim.git"
 LAZY_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/nvim/lazy/lazy.nvim"
