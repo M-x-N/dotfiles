@@ -20,3 +20,9 @@ fi
 
 echo "Syncing Neovim plugins"
 nvim --headless "+Lazy! sync" +qa
+
+PARSER_INFO="${XDG_DATA_HOME:-$HOME/.local/share}/nvim/site/parser-info"
+if [ -d "$PARSER_INFO" ]; then
+	echo "Updating installed treesitter parsers"
+	nvim --headless -c "lua require('nvim-treesitter').update():wait(300000)" -c qa
+fi
