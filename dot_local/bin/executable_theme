@@ -1,0 +1,55 @@
+#!/bin/sh
+set -u
+
+NVIM_BIN="${NVIM_BIN:-}"
+if [ -z "$NVIM_BIN" ]; then
+	NVIM_BIN="$(command -v nvim 2>/dev/null || true)"
+fi
+if [ -z "$NVIM_BIN" ]; then
+	echo "theme: nvim introuvable dans le PATH" >&2
+	exit 1
+fi
+
+CLI="${XDG_CONFIG_HOME:-$HOME/.config}/nvim/lua/theme/cli.lua"
+
+run_cli() {
+	"$NVIM_BIN" --headless -u NONE -l "$CLI" "$@"
+}
+
+case "${1:-}" in
+	pick)
+		list="$(run_cli list-tsv)" || exit 1
+		[ -n "$list" ] || exit 0
+
+		FZF_BIN="${FZF_BIN:-}"
+		if [ -z "$FZF_BIN" ]; then
+			FZF_BIN="$(command -v fzf 2>/dev/null || true)"
+		fi
+		if [ -z "$FZF_BIN" ]; then
+			echo "theme: fzf introuvable dans le PATH" >&2
+			exit 1
+		fi
+
+		selection="$(printf '%s\n' "$list" | "$FZF_BIN" \
+			--ansi \
+			--delimiter='\t' \
+			--with-nth=2,3 \
+			--prompt='Thème > ' \
+			--header='Entrée : appliquer · Échap : annuler' \
+			--height=100% \
+			--layout=reverse \
+			--no-info)"
+		status=$?
+		[ "$status" -eq 0 ] || exit 0
+
+		name="$(printf '%s' "$selection" | cut -f1)"
+		[ -n "$name" ] || exit 0
+		run_cli set "$name"
+		;;
+	"")
+		run_cli list
+		;;
+	*)
+		run_cli "$@"
+		;;
+esac
