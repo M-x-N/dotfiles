@@ -22,10 +22,15 @@ local function config_path(sub)
 	return vim.fn.expand("~/.config") .. "/" .. sub
 end
 
----@return { ghostty_config: string, herdr_config: string, state_file: string }
+---@return { ghostty_config: string, ghostty_theme_file: string, herdr_config: string, state_file: string }
 function M.paths()
+	local ghostty_config = env_path("THEME_GHOSTTY_CONFIG", config_path("ghostty/config"))
 	return {
-		ghostty_config = env_path("THEME_GHOSTTY_CONFIG", config_path("ghostty/config")),
+		ghostty_config = ghostty_config,
+		ghostty_theme_file = env_path(
+			"THEME_GHOSTTY_THEME_FILE",
+			vim.fn.fnamemodify(ghostty_config, ":h") .. "/theme.conf"
+		),
 		herdr_config = env_path("THEME_HERDR_CONFIG", config_path("herdr/config.toml")),
 		state_file = env_path("THEME_STATE_FILE", config_path("theme/current")),
 	}

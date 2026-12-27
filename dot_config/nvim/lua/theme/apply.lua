@@ -166,13 +166,13 @@ function M.apply(name)
 	local warnings = {}
 
 	if theme.ghostty then
-		local lines = read_lines(p.ghostty_config)
+		local lines = read_lines(p.ghostty_theme_file)
 		lines = set_kv(lines, "theme", ('"%s"'):format(theme.ghostty.theme))
 		lines = set_kv(lines, "background-opacity", theme.ghostty.opacity)
 		lines = set_kv(lines, "background-blur-radius", theme.ghostty.blur)
-		local ok, err = write_lines(p.ghostty_config, lines)
+		local ok, err = write_lines(p.ghostty_theme_file, lines)
 		if not ok then
-			return nil, "écriture de " .. p.ghostty_config .. " impossible : " .. tostring(err)
+			return nil, "écriture de " .. p.ghostty_theme_file .. " impossible : " .. tostring(err)
 		end
 	end
 
