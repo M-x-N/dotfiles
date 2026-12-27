@@ -3,23 +3,84 @@
 Personal dotfiles for macOS and Arch Linux (Omarchy), managed with
 [chezmoi](https://www.chezmoi.io/) and [mise](https://mise.jdx.dev/).
 
-## Layout
+## What is managed
 
-- `dot_config/nvim`: Neovim configuration managed by lazy.nvim
-- `dot_config/ghostty`, `dot_config/herdr`: terminal workspace setup
-- `dot_config/mise`: shared language runtimes, LSP servers and formatters
-- `dot_config/agent-kit`: source of truth for coding-agent rules
-- `dot_config/zsh`, `dot_zshrc.tmpl`, `dot_zprofile.tmpl`: shell setup
-- `dot_gitconfig.tmpl`: Git configuration valid on macOS and Linux
+- `dot_config/nvim`: Neovim 0.12+ configuration managed by lazy.nvim
+  (themes, LSP, oil sidebar, interactive commit review, shared theme picker)
+- `dot_config/ghostty`: portable Ghostty config and custom themes
+- `dot_config/herdr`: portable Herdr workspace config (Hyper+space prefix)
+- `dot_config/mise`: pinned runtimes, LSP servers and formatters
+- `dot_config/zsh`, `dot_zshrc.tmpl`, `dot_zprofile.tmpl`: shell environment
+- `dot_config/agent-kit`: source of truth for coding-agent rules and skills
+- `dot_config/oh-my-posh`: prompt theme
+- `dot_gitconfig.tmpl`: Git config valid on macOS and Linux
+- `dot_local/bin/theme`: cross-app theme switcher (Ghostty, Herdr, Neovim, Cra)
+- `packages/`: Homebrew, Arch and AUR package manifests
 
-Machine-specific values live in `~/.config/chezmoi/chezmoi.toml`, never in
-this repository. Secrets stay in `~/.secrets` (not versioned).
+Not versioned: secrets (`~/.secrets`), runtime theme state
+(`~/.config/theme/current`), generated agent files and tool caches.
+
+## Privacy and machine-specific values
+
+All personal paths and identities live outside this repository in
+`~/.config/chezmoi/chezmoi.toml` under `[data]`. See
+`scripts/chezmoi.toml.example` for the expected keys.
 
 ## Install
 
-1. Install chezmoi and the system packages from `packages/`.
-2. Create `~/.config/chezmoi/chezmoi.toml` with the `[data]` values expected
-   by the templates (see `scripts/README.md`).
-3. Run `chezmoi apply` from this source directory.
-4. Run `scripts/bootstrap.sh` once to install mise tools, lazy.nvim plugins
-   and agent-kit files.
+### 1. System packages
+
+Install `chezmoi` first, then use the manifests:
+
+- macOS: `brew bundle --file packages/Brewfile`
+- Arch / Omarchy:
+  - `sudo pacman -S --needed - < packages/arch/packages.txt`
+  - `paru -S --needed - < packages/arch/aur.txt`
+
+### 2. Chezmoi source
+
+Clone the private repository to the default source directory
+`~/.local/share/chezmoi`, then write `~/.config/chezmoi/chezmoi.toml` from
+`scripts/chezmoi.toml.example`.
+
+### 3. Apply
+
+```sh
+chezmoi diff
+chezmoi apply
+~/.local/share/chezmoi/scripts/bootstrap.sh
+```
+
+`bootstrap.sh` installs mise tools, pins and installs lazy.nvim, runs the
+initial plugin sync, builds/installs agent-kit when needed and runs
+`agent-kit update --yes` when agent-kit sources exist.
+
+On a brand-new machine without agent-kit configuration, run
+`agent-kit setup` once, then `agent-kit doctor`.
+
+## Daily usage
+
+- Change theme everywhere: `theme pick`, `theme set <name>` or `theme` in a
+  shell; inside Neovim use `:Theme` or `<leader>th`.
+- Re-apply the active theme to Cra spaces: `theme cra` (macOS only, Cra
+  closed).
+- Sync Cra shortcuts: `theme keys sync` (Cra closed) and `theme keys pull`.
+- Mise tools: `mise install` after editing `dot_config/mise/config.toml`.
+- Agent rules: edit `dot_config/agent-kit/`, commit, then `chezmoi apply`
+  (the hook runs `agent-kit update --yes`).
+
+## Platform notes
+
+- **Theme state**: `~/.config/theme/current` is local runtime state, default
+  `solarized`. Ghostty reads it through the generated
+  `~/.config/ghostty/theme.conf` fragment; templates make `chezmoi apply`
+  preserve the active theme.
+- **Cra** is macOS-only. Linux skips Cra palettes and keybinding commands
+  without failing.
+- **Herdr prefix**: Hyper+space on both platforms (`ctrl+alt+cmd+shift+space`
+  on macOS, `ctrl+alt+super+shift+space` on Linux). Caps Lock -> Hyper
+  remapping is not managed yet; macOS currently uses Vorsicht, Linux users
+  press the chord directly until a shared remap is added.
+- **Shell**: zsh is the default on both macOS and Omarchy; no login-shell
+  change is made.
+- **Secrets**: `~/.secrets` is sourced when present but never tracked.
